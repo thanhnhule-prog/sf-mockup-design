@@ -7,9 +7,17 @@ App tạo bảng mockup sản phẩm cho team Sales và Thiết kế của Stick
 
 ## Lưu ý
 
-- Repo này dùng để **sao lưu code và xem lại các phiên bản cũ**.
-- Mở `index.html` trực tiếp (không qua Claude) thì app vẫn tạo được mockup, nhưng **Lịch sử mockup chung** và phần lưu ảnh lên kho không chạy, vì hai phần này dùng kho dữ liệu của Claude.
-- Mỗi lần sửa app trên Claude, nhắn "đẩy lên GitHub" để cập nhật bản mới nhất vào đây.
+- **Bản Claude** (link trên): lịch sử mockup lưu trong kho dữ liệu của Claude.
+- **Bản Vercel** (https://sf-mockup-design.vercel.app): lịch sử mockup lưu trên **Vercel Blob (private)**, cần **mật khẩu team** để xem và lưu. Hai bản có lịch sử riêng, không chung với nhau.
+- Mỗi lần sửa app trên Claude, nhắn "đẩy lên GitHub" để cập nhật. Vercel tự deploy lại theo GitHub.
+
+## Cài lịch sử chung cho bản Vercel (làm 1 lần)
+
+1. Vercel → project `sf-mockup-design` → **Storage** → **Create** → **Blob** → chọn **Private** → tạo và **Connect** vào project (tự thêm biến `BLOB_READ_WRITE_TOKEN`).
+2. **Settings → Environment Variables** → thêm `TEAM_PASSWORD` = mật khẩu team (Production + Preview).
+3. **Deployments** → bản mới nhất → **Redeploy**.
+
+API: `api/history.js` (danh sách, lưu, xoá mockup) và `api/img.js` (ảnh thiết kế gốc).
 
 ## Luồng 6 bước trong app
 
