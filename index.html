@@ -139,7 +139,7 @@ input[type=range]{width:100%;accent-color:var(--red)}
   <div class="card nofile" id="nofile"><p id="nftxt">Kết quả hiện ở đây sau khi tải ảnh.</p><button type="button" class="smpl" id="smpl">Xem mẫu</button></div>
   <div class="chips" id="vmode"><button type="button" class="chip" data-v="board">Bảng duyệt A4</button><button type="button" class="chip" data-v="prod">Ảnh sản phẩm</button><button type="button" class="chip" data-v="scene">Ảnh ứng dụng</button><button type="button" class="chip" data-v="cut">File in + đường cắt</button></div>
   <div class="bar"><div id="info">Đang tải…</div>
-    <div class="acts"><button class="btn pri" id="dmain" type="button">Tải ảnh sản phẩm PNG</button><button class="btn" id="dl" type="button" title="Lưu ảnh về máy và copy sẵn để dán (Ctrl+V) gửi khách">Tải ảnh PNG</button><button class="btn pri" id="dpdf" type="button">Save PDF</button><button class="btn" id="dsvg" type="button">File in + đường cắt (SVG)</button><span hidden><button id="xtech" type="button"></button><button id="xprint" type="button"></button><button id="xpdf" type="button"></button><button id="dlp" type="button"></button><button id="cp" type="button"></button></span></div></div>
+    <div class="acts"><button class="btn pri" id="dmain" type="button">Tải ảnh sản phẩm PNG</button><button class="btn" id="dl" type="button" title="Lưu ảnh về máy và copy sẵn để dán (Ctrl+V) gửi khách">Tải ảnh PNG</button><button class="btn pri" id="dpdf" type="button">Save PDF</button><button class="btn" id="dsvg" type="button">File in + đường cắt (SVG)</button><button class="btn" id="xsf" type="button" title="Tải file dữ liệu mẫu để nạp vào tool Theo dõi đơn Project">Xuất cho theo dõi đơn</button><span hidden><button id="xtech" type="button"></button><button id="xprint" type="button"></button><button id="xpdf" type="button"></button><button id="dlp" type="button"></button><button id="cp" type="button"></button></span></div></div>
   <div class="view"><canvas id="out" width="2000" height="2828" title="Chạm để phóng to" style="cursor:zoom-in"></canvas><span class="busy" id="busy">Đang dựng…</span></div>
   <p id="msg" class="note" aria-live="polite"></p>
 </section>
@@ -1582,6 +1582,26 @@ async function webInit(){try{const r=await fetch('/api/history',{headers:{'x-tea
  $('#hbtn').hidden=false;$('#hsave').hidden=HIST.canWrite===false;
  const t=setTimeout(()=>{if(!HIST.loaded)hNote('Chưa tải được lịch sử, có thể dữ liệu đang chậm. Thử mở lại sau.')},10000);
  db.collection('mockups').orderBy('updatedAt','desc').limit(300).onSnapshot(sn=>{if(!sn.metadata.fromCache){clearTimeout(t);HIST.loaded=true;hNote('')}HIST.list=sn.docs.map(x=>({id:x.id,...x.data()}));if(!$('#hwrap').hidden){renderHist();histNames()}},e=>{clearTimeout(t);HIST.loaded=true;hNote('Không tải được lịch sử.');renderHist()})}catch(e){console.warn(e)}})();
+/* ===== Xuất dữ liệu mẫu cho tool "Theo dõi đơn Project" ===== */
+function sfThumb(d,M){try{const c0=d&&d.c;if(!c0||!c0.width)return '';const k=Math.min(1,M/Math.max(c0.width,c0.height));const c=document.createElement('canvas');c.width=Math.max(1,Math.round(c0.width*k));c.height=Math.max(1,Math.round(c0.height*k));const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(c0,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.85)}catch(e){return ''}}
+function sfBoard(){try{const c=document.createElement('canvas');drawBoard(c);const k=Math.min(1,1600/Math.max(c.width,c.height));const z=document.createElement('canvas');z.width=Math.round(c.width*k);z.height=Math.round(c.height*k);const g=z.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,z.width,z.height);g.drawImage(c,0,0,z.width,z.height);let q=.82,u=z.toDataURL('image/jpeg',q);while(u.length>230000&&q>.45){q-=.08;u=z.toDataURL('image/jpeg',q)}return u}catch(e){return ''}}
+function sfExport(){
+ const p=P[S.prod]||{},o=S.opts[S.prod]||{},ds=S.designs||[];
+ const mt=(S.prod==='tshirt'||S.prod==='tote')&&o.qm==='matrix';
+ const sz=d=>{try{if(PERD(o))return fmt(dLmm(o,d)/10)+' cm (cạnh dài)';if(+o.L>0)return fmt(+o.L)+' cm (cạnh dài)'}catch(e){}return ''};
+ const rows=[];
+ ds.forEach((d,i)=>{const base={mau:(d.name||('Mẫu '+(i+1))).replace(/\.[a-z0-9]{2,4}$/i,''),kt:sz(d),img:sfThumb(d,360)};
+  if(mt){TQC_().forEach(([c,l])=>{if(!(tqSum(d,c)>0))return;const q=tqOf(d)[c],r={...base,mau_ao:c==='white'?'Trắng':c==='black'?'Đen':'Khác',loai:l};TQS_().forEach(s=>{const v=+q[s]||0;if(!v)return;if(s==='SL')r.FS=v;else r[s]=v});rows.push(r)})}
+  else rows.push({...base,mau_ao:'Khác',FS:PERD(o)?dQ(o,d):Math.max(1,Math.round(+o.q||1))})});
+ let info=[];try{info=(p.info?p.info(o,ds):[])||[]}catch(e){}
+ const loai=S.prod==='patch'?'patch':(S.prod==='tshirt'?'ao':'khac');
+ return {sf:'mockup-v1',xuat_luc:new Date().toISOString(),khach:S.name||'',san_pham:p.n||S.prod,prod:S.prod,loai,thong_tin:info.map(String),tong:rows.reduce((a,r)=>a+['S','M','L','XL','2XL','3XL','FS'].reduce((b,k)=>b+(+r[k]||0),0),0),rows,board:sfBoard()}}
+document.getElementById('xsf').addEventListener('click',async e=>{const b=e.currentTarget;if(!S.designs||!S.designs.length||S.demo){msg('Chưa có thiết kế để xuất. Tải ảnh thiết kế trước.');return}
+ const data=sfExport();const name=`TheoDoi_${(S.name||'mockup').replace(/[^\p{L}\p{N}]+/gu,'-').slice(0,40)}_${P[S.prod]?S.prod:'sp'}.json`;
+ const blob=new Blob([JSON.stringify(data)],{type:'application/json'});
+ if(typeof DL!=='undefined'&&DL){await saveBlob(blob,name,b)}else{const u=URL.createObjectURL(blob),x=document.createElement('a');x.href=u;x.download=name;document.body.append(x);x.click();x.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
+ msg(`Đã xuất ${data.rows.length} dòng mẫu (tổng ${data.tong.toLocaleString('vi-VN')}). Mở tool Theo dõi đơn Project, bấm "Nhập từ Mockup Design" và chọn file ${name}.`)});
+
 }
 </script>
 </body>
