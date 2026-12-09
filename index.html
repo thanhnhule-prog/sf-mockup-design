@@ -560,13 +560,13 @@ const P={
  pet:{n:'PET chuyển nhiệt',t:'PET HEAT TRANSFER',s:'Hình in PET ép nhiệt lên vải',opts:[{k:'L',l:'Cạnh dài hình (cm)',t:'num',d:10,min:1,max:40,st:.5},{k:'fab',l:'Màu vải mô phỏng',t:'color',d:'#ffffff'},{k:'q',l:'Số lượng mỗi thiết kế (cái)',t:'num',d:100,min:1,max:1000000,st:1}],
   size:(o,ds,d)=>{const z=dsz(d,o.L*10,0);return[z.W,z.H]},tech:o=>['PET chuyển nhiệt: không cắt bế, ép nhiệt lên vải'],info:o=>['Dạng cắt: Không cắt bế (ép nhiệt PET)'],order:o=>qOrder(o),
   hero(x,r,o,ds,d){petHero(x,r,o,d)},
-  views:o=>[[['TECHNICAL DETAILS','Chi tiết kỹ thuật'],'cut',1,['Xanh: khung kích thước hình','Không có đường cắt']]],item:(m,o,ds,d,k)=>petItem(o,d,k,m==='cut'?'cut':'front')},
+  views:o=>[[['TECHNICAL DETAILS','Chi tiết kỹ thuật'],'cut',1,null]],item:(m,o,ds,d,k)=>petItem(o,d,k,m==='cut'?'cut':'front')},
  dtf:{n:'UV DTF sticker',t:'UV DTF STICKER',s:'Sticker UV DTF không nền',opts:[{k:'fmt',l:'Dạng',t:'sel',d:'logo',c:[['logo','Logo lẻ'],['sheet','Sheet (nền trong suốt)']],spec:1},{k:'L',l:'Cạnh dài logo (cm)',t:'num',d:5,min:1,max:30,st:.1,if:o=>o.fmt!=='sheet'},{k:'ss',l:'Khổ sheet',t:'sel',d:'7.5x21',c:[['7.5x21','7,5 × 21 cm'],['10x15','10 × 15 cm'],['21x29.7','A4 21 × 29,7 cm'],['30x30','30 × 30 cm'],['custom','Tuỳ chỉnh']],if:o=>o.fmt==='sheet'},{k:'sw',l:'Rộng sheet (cm)',t:'num',d:10,min:2,max:60,st:.5,if:o=>o.fmt==='sheet'&&o.ss==='custom'},{k:'sh',l:'Cao sheet (cm)',t:'num',d:15,min:2,max:100,st:.5,if:o=>o.fmt==='sheet'&&o.ss==='custom'},{k:'fin',l:'Bề mặt',t:'sel',d:'gloss',c:[['gloss','Bóng'],['matte','Mờ']],spec:1},{k:'q',l:'Số lượng',t:'num',d:100,min:1,max:1000000,st:1}],
   size:(o,ds,d)=>{if(o.fmt==='sheet')return dtfSheet(o);const z=dsz(d,o.L*10,0);return[z.W,z.H]},sizeText:o=>o.fmt==='sheet'?(([a,b])=>`Sheet ${fmt(a/10)} × ${fmt(b/10)} cm`)(dtfSheet(o)):'',
   tech:o=>[o.fmt==='sheet'?'Sheet màng trong suốt, hình UV DTF không nền':'Logo lẻ UV DTF, không nền, không viền'],info:o=>['Dạng cắt: Không nền, không viền (chỉ còn phần hình sau khi dán)'],
   order:o=>[`${(+o.q||1).toLocaleString('en-US')} ${o.fmt==='sheet'?'tấm':'pcs'}`],
   hero(x,r,o,ds,d){place(x,fit(k=>dtfItem(o,d,k,'front'),r[2]*.84,r[3]*.84),r,{rot:o.fmt==='sheet'?-.03:0})},
-  views:o=>[[['TECHNICAL DETAILS','Chi tiết kỹ thuật'],'cut',1,o&&o.fmt==='sheet'?['Đỏ: mép tấm sheet','Nền ô caro: màng trong suốt']:['Xanh: khung kích thước logo','Không nền, không viền']]],item:(m,o,ds,d,k)=>dtfItem(o,d,k,m==='cut'?'cut':m==='apply'?'apply':'front')},
+  views:o=>[[['TECHNICAL DETAILS','Chi tiết kỹ thuật'],'cut',1,o&&o.fmt==='sheet'?['Đỏ: mép tấm sheet','Nền ô caro: màng trong suốt']:null]],item:(m,o,ds,d,k)=>dtfItem(o,d,k,m==='cut'?'cut':m==='apply'?'apply':'front')},
  tattoo:{n:'Hình xăm dán tạm thời',t:'TEMPORARY TATTOO',s:'Hình xăm dán tạm thời',opts:[{k:'L',l:'Cạnh dài (cm)',t:'num',d:7,min:2,max:25,st:.5},{k:'skin',l:'Màu da mô phỏng',t:'sel',d:'light',c:[['light','Da sáng'],['tan','Da ngăm']]},{k:'q',l:'Số lượng',t:'num',d:100,min:1,max:1000000,st:1}],
   size:(o,ds,d)=>{const s=dsz(d,o.L*10,0);return[s.W,s.H]},hero(x,r,o,ds,d){armDraw(x,r,o.skin);const it=fit(k=>tatItem(o,d,k),r[2]*.34,r[3]*.4);x.save();armPath(x,r);x.clip();x.globalCompositeOperation='multiply';drawRot(x,it.c,r[0]+r[2]*.5,r[1]+r[3]*.47,-.5);x.restore()},
   views:()=>[['HÌNH IN','front',1]],item:(m,o,ds,d,k)=>tatItem(o,d,k)},
@@ -640,11 +640,9 @@ function dtfItem(o,d,k,mode){if(o.fmt==='sheet'&&mode!=='apply'){const[SW,SH]=dt
   x.lineWidth=Math.max(1,(mode==='cut'?.5:.3)*k);x.strokeStyle=mode==='cut'?'#ff1a1a':'rgba(0,0,0,.25)';rr(x,E,E,w,h,rr2);x.stroke();return{c,box:[E,E,w,h],W:SW,H:SH}}
  let s0=dsz(d,o.L*10,0);if(o.fmt==='sheet'){const[SW]=dtfSheet(o);s0=dsz(d,SW-10,0)}const E=2*k,w=s0.dw*k,h=s0.dh*k,c=mk(Math.round(w+2*E),Math.round(h+2*E)),x=cx2(c);x.drawImage(d.c,E,E,w,h);
  if(mode!=='cut'){x.save();x.globalCompositeOperation='source-atop';x.fillStyle=lg(x,E,E,E+w*.7,E+h,[o.fin==='matte'?'rgba(255,255,255,.06)':'rgba(255,255,255,.26)','rgba(255,255,255,0)','rgba(0,0,0,.06)']);x.fillRect(0,0,c.width,c.height);x.restore()}
- else{x.save();x.setLineDash([2*k,1.4*k]);x.strokeStyle='#1f6fd6';x.lineWidth=Math.max(1,.4*k);x.strokeRect(E,E,w,h);x.restore()}
  return{c,box:[E,E,w,h],W:s0.W,H:s0.H}}
 function petItem(o,d,k,mode){const s0=dsz(d,o.L*10,0),E=2*k,w=s0.dw*k,h=s0.dh*k,c=mk(Math.round(w+2*E),Math.round(h+2*E)),x=cx2(c);x.drawImage(d.c,E,E,w,h);
- if(mode==='cut'){x.save();x.setLineDash([2*k,1.4*k]);x.strokeStyle='#1f6fd6';x.lineWidth=Math.max(1,.4*k);x.strokeRect(E,E,w,h);x.restore()}
- else{overlay(c,NOISE,.12)}
+ if(mode!=='cut')overlay(c,NOISE,.12);
  return{c,box:[E,E,w,h],W:s0.W,H:s0.H}}
 function petHero(x,r,o,d){const col=o.fab||'#ffffff';x.save();x.fillStyle=col;x.fillRect(r[0],r[1],r[2],r[3]);const t=mk(Math.round(r[2]),Math.round(r[3]));const tx=cx2(t);tx.fillStyle=col;tx.fillRect(0,0,t.width,t.height);overlay(t,NOISE,.35);x.drawImage(t,r[0],r[1]);
  const it=fit(k=>petItem(o,d,k,'front'),r[2]*.62,r[3]*.72),sc=1;const hx=String(col).replace('#',''),lv=hx.length===6?(parseInt(hx.slice(0,2),16)*.3+parseInt(hx.slice(2,4),16)*.59+parseInt(hx.slice(4,6),16)*.11)/255:1;x.globalCompositeOperation=lv>.6?'multiply':'source-over';x.drawImage(it.c,r[0]+(r[2]-it.c.width)/2,r[1]+(r[3]-it.c.height)/2);x.restore()}
